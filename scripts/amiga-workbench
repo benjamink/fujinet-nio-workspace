@@ -1,0 +1,11 @@
+#!/usr/bin/env python3
+"""Launch an isolated named Workbench with NIO: and optional APP:."""
+import sys
+from pathlib import Path
+
+root = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(root / 'tools'), str(root / 'tools/build')]
+from amiga_emulator.workbench import main
+
+if __name__ == '__main__':
+    raise SystemExit(main())

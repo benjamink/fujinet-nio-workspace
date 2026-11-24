@@ -1,0 +1,11 @@
+id: a500-000-2mb
+display_name: "Amiga 500 (68000, 2 MB Fast RAM)"
+uae_config: base-68000.uae
+
+settings:
+  cpu_model: 68000
+  chipset: ocs
+  chipmem_size: 1
+  fastmem_size: 1
+  cpu_speed: real
+  cpu_compatible: true

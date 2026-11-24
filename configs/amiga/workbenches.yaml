@@ -56,6 +56,13 @@ profiles:
     artifact_profile: wb32
     shares: [NIO-WB32]
 
+  wb32-a500-000:
+    environment: wb32
+    machine: a500-000-2mb
+    harddrive: ${NIO_WORKSPACE}/images/amigaos3.2-a500-run2.vhd
+    artifact_profile: wb32
+    shares: [NIO-WB32]
+
   wb31-a1200:
     environment: wb31
     machine: a1200-030
@@ -84,7 +91,23 @@ profiles:
     shares: [NIO-WB13]
     settings:
       chipmem_size: 1
-      fastmem_size: 1
+      fastmem_size: 0
+      bogomem_size: 2
       cpu_compatible: true
       cachesize: 0
-      cpu_speed: max
+      cpu_speed: real
+
+  wb13-a500-2:
+    machine: a500-000
+    harddrive: ${AMIGA_WB13_HDF_MUTABLE2}
+    kickstart: ${AMIGA_WB13_KICKSTART}
+    rom_key: ${AMIGA_WB13_ROM_KEY}
+    artifact_profile: wb13
+    shares: [NIO-WB13]
+    settings:
+      chipmem_size: 1
+      fastmem_size: 0
+      bogomem_size: 2
+      cpu_compatible: true
+      cachesize: 0
+      cpu_speed: real

@@ -960,3 +960,73 @@ This keeps the architecture split clean: Amiga code uses the platform
 transport in `fujinet-nio-lib`, Amiberry supplies the guest serial device, and
 POSIX `fujinet-nio` owns the device services. Future FujiNet disk-image support
 can be added independently; it is not required to boot or test these apps.
+
+### Independent development sessions (CLI or Workbench)
+
+The Python entry point `scripts/amiga-workbench` reuses the named profile loader,
+profile-specific artifact build and shared Amiberry/NIO runner. It selects unused
+localhost TCP ports and a unique `build/amiga-sessions/session-*` directory for
+**each invocation**, including separate FujiNet configuration/persistent data,
+logs and `amiberry.sock.path`. No port arithmetic or extra UAE arguments needed.
+Start these in separate terminals:
+
+```sh
+scripts/amiga-workbench --profile wb13-a500 --cli --app external/botched/build/amiga
+scripts/amiga-workbench --profile wb13-a500-2 --cli --app external/botched/build/amiga
+```
+
+`--workbench` is an alias for `--profile`. Application paths are relative to the
+host's current directory (absolute paths and spaces are supported). `APP:` is
+read/write; `NIO:` uses the selected profile's artifact package. Omit `--app` for
+a general NIO session. `--no-build` reuses an already assembled NIO package;
+the launcher does not build your application or the POSIX FujiNet binary.
+
+`--cli` copies the selected unpartitioned HDF/ADF into the session directory and
+replaces **only that copy's** Startup-Sequence. It keeps the DOS utilities and
+libraries on the source disk, sets a 16 KB stack, registers
+`NIO:fujinet-nio.device`, prints available memory and returns to the boot CLI.
+It does not run LoadWB, install a DiskDevice handler, mount DN0:, or modify the
+original disk. This is a minimal *startup*, not a newly redistributed OS image.
+VHD/RDB media are not supported by `--cli`. Licensed media still come from
+`local/amiga.env` and `configs/amiga/workbenches.yaml`.
+
+For Botched, at the resulting prompt:
+
+```text
+APP:botched-amiga tcp://127.0.0.1:PORT MATCH_ID
+```
+
+Use your server's binary port and an existing match ID. Both guests can use the
+same game server. Do not run the game server twice merely to launch two guests.
+Avoid sending both games' redirected output to the same file on APP:.
+
+Without `--cli`, the selected disk boots its existing startup/desktop normally
+and remains persistent. Register the broker manually if the startup does not:
+
+```text
+NIO:fujinet-load-resident NIO:fujinet-nio.device fujinet-nio.device
+```
+
+Use distinct disks for concurrent persistent sessions. This launcher holds an
+advisory disk lock to reject conflicting launches through itself; older scripts
+and independently launched Amiberry instances do not honour that lock. Disposable
+CLI copies may run concurrently from the same source. Session files remain for
+inspection after exit; delete their directory when no longer needed. `--timeout
+SECONDS` is available for smoke tests. Closing the emulator or interrupting the
+launcher cleans up its owned emulator, bridge and FujiNet processes.
+
+The two supplied WB1.3 HDF profiles now use real-speed 68000, 512 KB Chip,
+512 KB slow expansion (`bogomem_size=2`), no Fast RAM and no JIT. WB3.2 profiles
+retain their larger configurations. This matches Botched's hardware target;
+Botched acceptance itself uses a disposable WB1.3 ADF with an automated CLI
+startup rather than an installed desktop.
+
+Verification (2026-11-24): `source scripts/env.sh` then
+`PYTHONPATH=tools:tools/build python3 -m pytest tools/amiga_emulator/tests -q`
+passed 63 tests. Two concurrent real Amiberry WB1.3 CLI HDF sessions booted using
+independent NIO/serial ports and IPC sockets (`session-_zq7lvpk` and
+`session-6k9zh1ur`). Follow-up CLI capture in `session-fkh0c7gy` showed the broker
+loaded and a usable prompt: 438,184 bytes Chip + 378,048 bytes expansion available
+(816,232 total). DOS calls the expansion category "Fast"; it is emulated A500
+slow RAM. `List APP:botched-amiga` also returned the 95,628-byte executable at the guest
+prompt. These are emulator launch/mount checks, not another game acceptance run.
