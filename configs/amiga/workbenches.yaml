@@ -111,3 +111,18 @@ profiles:
       cpu_compatible: true
       cachesize: 0
       cpu_speed: real
+
+  wb13-a500-030-2:
+    machine: a500-030
+    harddrive: ${AMIGA_WB13_HDF_MUTABLE2}
+    kickstart: ${AMIGA_WB13_KICKSTART}
+    rom_key: ${AMIGA_WB13_ROM_KEY}
+    artifact_profile: wb13
+    shares: [NIO-WB13]
+    settings:
+      chipmem_size: 1
+      fastmem_size: 0
+      bogomem_size: 2
+      cpu_compatible: true
+      cachesize: 0
+      cpu_speed: real
