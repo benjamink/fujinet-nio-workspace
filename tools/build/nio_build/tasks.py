@@ -728,7 +728,7 @@ class Build:
         self.run_make("config-all", "NIO_CONFIG", f"FUJINET_NIO_LIB={self.p('FUJINET_NIO_LIB')}", f"PDCURSES_DIR={self.p('PDCURSES_DIR')}", f"PDCURSES_MSDOS_LIB={self.p('PDCURSES_MSDOS_LIB')}")
 
     def boot_disk_msdos(self) -> None:
-        self.pdcurses_msdos()
+        self.config_msdos()
         self.run_make("boot-disk-msdos", "NIO_CORE_APPS", "TARGET=msdos", f"FUJINET_NIO_LIB={self.p('FUJINET_NIO_LIB')}", f"FUJINET_NIO={self.p('FUJINET_NIO')}", "install-boot-disk")
 
     def boot_disk_c64(self) -> None:
