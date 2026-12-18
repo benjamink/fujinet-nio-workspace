@@ -285,6 +285,17 @@ class Build:
         self.run_make("msdos-driver-clean", "FUJINET_NIO_DRIVER", "clean")
         self.run_make("msdos-driver-build", "FUJINET_NIO_DRIVER")
 
+    def msdos_bootstrap_files(self) -> None:
+        """FUJINET.SYS and MKLOAD.BAT for the MS-DOS serial bootstrap, where boot_images = msdos packs them."""
+        self.msdos_driver()
+        self.run_make("msdos-bootstrap", "FUJINET_NIO_DRIVER", "msdos-bootstrap")
+        build = self.p("FUJINET_NIO_DRIVER") / "build" / "dos"
+        out = self.p("FUJINET_NIO") / "distfiles" / "esp32-data" / "boot" / "msdos" / "bootstrap"
+        out.mkdir(parents=True, exist_ok=True)
+        for src, name in ((build / "fujinet.sys", "FUJINET.SYS"), (build / "MKLOAD.BAT", "MKLOAD.BAT")):
+            shutil.copy2(src, out / name)
+        print(f"Installed MS-DOS bootstrap files to {out}")
+
     def msdos_tests(self) -> None:
         self.run_make("msdos-tests", "FUJINET_NIO_DRIVER", "tests")
 
@@ -730,6 +741,7 @@ class Build:
     def boot_disk_msdos(self) -> None:
         self.config_msdos()
         self.run_make("boot-disk-msdos", "NIO_CORE_APPS", "TARGET=msdos", f"FUJINET_NIO_LIB={self.p('FUJINET_NIO_LIB')}", f"FUJINET_NIO={self.p('FUJINET_NIO')}", "install-boot-disk")
+        self.msdos_bootstrap_files()
 
     def boot_disk_c64(self) -> None:
         self.config_c64()
@@ -1176,6 +1188,7 @@ def build_tasks(build: Build) -> dict[str, Task]:
         t("cc65-clib-full-tests", "Run cc65-clib full test matrix", lambda b: b.cc65_clib_tests(True)),
         t("pdcurses-msdos", "Fetch/build PDCurses for Open Watcom MS-DOS", Build.pdcurses_msdos),
         t("msdos-driver", "Build fujinet-nio-driver FUJINET.SYS", Build.msdos_driver),
+        t("msdos-bootstrap-files", "Build/install FUJINET.SYS and MKLOAD.BAT for the MS-DOS serial bootstrap", Build.msdos_bootstrap_files),
         t("msdos-tests", "Run fujinet-nio-driver host unit tests", Build.msdos_tests),
         t("apps-all", "Build all nio-apps targets", Build.apps_all),
         t("apps-clean", "Clean nio-apps, nio-core-apps, and nio-config builds", Build.clean_apps_all),
