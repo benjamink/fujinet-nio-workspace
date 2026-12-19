@@ -7,8 +7,8 @@ Status: `IN PROGRESS`
 A PC with only MS-DOS `COMMAND.COM` and an FN-RS232 FujiNet on its serial port
 gets `FUJINET.SYS` (and any other file) from the FujiNet itself, with no other
 computer, floppy or tool. FujiNet plays the host side of the serial bootstrap
-in `~/dev/fujinet-msdos-rs232-bootstrap` (`MKLOAD.BAT` builds `LOAD.COM`;
-`LOAD` fetches files in checksummed blocks).
+whose DOS side is in `repos/fujinet-nio-driver/msdos/bootstrap/` (`MKLOAD.BAT`
+builds `LOAD.COM`; `LOAD` fetches files in checksummed blocks).
 
 ## Context
 
@@ -18,14 +18,15 @@ in `~/dev/fujinet-msdos-rs232-bootstrap` (`MKLOAD.BAT` builds `LOAD.COM`;
   `repos/fujinet-nio-driver/msdos/bootstrap/` (moved from the standalone
   bootstrap repo).
 - The firmware shares the FujiBus line the way the TRS-80 loader sender does,
-  so it currently stacks on the unmerged `html-text-translation` branch of
-  `fujinet-nio` (the TRS-80 loader commits).
+  so fujinet-nio/fujinet-nio#46 (the bootstrap) merges after #45 (the TRS-80
+  loader). The DOS side is fujinet-nio/fujinet-nio-driver#11, the utility
+  disk's `CONFIG.EXE` fujinet-nio/nio-config#19 and fujinet-nio/nio-core-apps#4.
 
 ## Deliverables
 
 - [x] `fujinet-nio`: `io::MsdosBootstrapSender`, `msdos_bootstrap` yaml block,
       `msdos.bootstrap/load/status/cancel/get/set/save` console commands, ESP32
-      UART asserts DSR on FN-RS232 boards (branch `msdos-serial-bootstrap`).
+      UART asserts DSR on FN-RS232 boards (fujinet-nio/fujinet-nio#46).
       Verified by unit tests, ESP32 RS-232 build, and an end-to-end run of the
       POSIX firmware against the real `LOAD.COM` in the Unicorn harness.
 - [x] Move the DOS side into `repos/fujinet-nio-driver/msdos/bootstrap/`
