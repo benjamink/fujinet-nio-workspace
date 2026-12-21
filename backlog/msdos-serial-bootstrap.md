@@ -13,7 +13,7 @@ builds `LOAD.COM`; `LOAD` fetches files in checksummed blocks).
 ## Context
 
 - Firmware design and use: `repos/fujinet-nio/docs/msdos_bootstrap.md`.
-- The DOS side (`stage2.asm`, the printable-stub generator `sendkermit.py`,
+- The DOS side (`stage2.asm`, the printable-stub generator `sendfile.py`,
   the Unicorn harness `test_emu.py`) lives in
   `repos/fujinet-nio-driver/msdos/bootstrap/` (moved from the standalone
   bootstrap repo).
@@ -45,10 +45,14 @@ builds `LOAD.COM`; `LOAD` fetches files in checksummed blocks).
 - [x] After `FUJINET.SYS` loads, the PC gets the utility disk (config-nio as
       `CONFIG.EXE` and the `F` tools) on its first free drive letter: MS-DOS
       mode boots `flash:/boot/msdos/autorun.img` while `boot.config_uri` is
-      the default. Verified in QEMU; not yet on the RS-232 unit.
+      the default. Verified in QEMU; config-nio from the flashed disk was
+      also checked on a real PC (2026-12-21).
 - [ ] Flash the RS-232 unit (firmware and filesystem, `boot_images = trs80
       msdos`) and set `boot.mode config`, `boot.config_uri
       persist:/boot/autorun.img`, `boot.save`; check the disk on the PC.
+      2026-12-21: firmware (fujinet-nio/fujinet-nio#46) and filesystem flashed
+      with `boot_images = msdos` only; config-nio on the disk works on a real
+      PC. The `trs80` images and the `boot.*` settings are still to do.
 - [ ] Start from the PC: `ECHO FUJIBOOT>COM1` at 2400 baud starts the
       bootstrap (listening windows like the Palm cradle's), behind a setting,
       off by default. Needs FujiNet to assert CTS to the PC as well (pin
