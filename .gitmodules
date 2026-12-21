@@ -25,7 +25,7 @@
 [submodule "repos/cc65"]
 	path = repos/cc65
 	url = git@github.com:fujinet-nio/cc65.git
-	branch = bbc-clib-next
+	branch = bbc-upstream
 [submodule "repos/qemu-msdos-init"]
 	path = repos/qemu-msdos-init
 	url = git@github.com:fujinet-nio/qemu-msdos-init.git
