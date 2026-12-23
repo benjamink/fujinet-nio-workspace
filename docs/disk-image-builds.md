@@ -16,7 +16,7 @@ repositories are workspace artifacts.
 | `./scripts/build.sh msdos-apps-image` | Build the workspace raw FAT application image |
 | `./scripts/build.sh msdos-boot-config-image` | Build a raw FAT image combining `FUJINET.SYS` with standard config/utilities |
 | `./scripts/build.sh msdos-boot-disk` | Build/install the MS-DOS utility disk (`autorun.img`: `CONFIG.EXE` and the `F` tools) into fujinet-nio's distfiles, then the bootstrap files |
-| `./scripts/build.sh msdos-bootstrap-files` | Build/install `FUJINET.SYS` and `MKLOAD.BAT` into `distfiles/esp32-data/boot/msdos/bootstrap/` for the MS-DOS serial bootstrap |
+| `./scripts/build.sh msdos-bootstrap-files` | Build/install `FUJINET.SYS` and `BOOTSTRP.BAT` into `distfiles/esp32-data/boot/msdos/bootstrap/` for the MS-DOS serial bootstrap |
 | `./scripts/build.sh qemu-msdos-image` | Build the bootable QEMU MS-DOS qcow2 image |
 | `./scripts/build.sh bounce-world-disk` | Build the standalone Bounce World MS-DOS image |
 

@@ -17,12 +17,12 @@ def make_build(root: Path) -> Build:
     dos = root / "FUJINET_NIO_DRIVER" / "build" / "dos"
     dos.mkdir(parents=True)
     (dos / "fujinet.sys").write_bytes(b"driver")
-    (dos / "MKLOAD.BAT").write_bytes(b"ECHO\r\n")
+    (dos / "BOOTSTRP.BAT").write_bytes(b"ECHO\r\n")
     return build
 
 
 class MsdosBootstrapFilesTests(unittest.TestCase):
-    def test_builds_the_driver_and_mkload_then_installs_both_for_flash(self):
+    def test_builds_the_driver_and_batch_file_then_installs_both_for_flash(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             build = make_build(root)
@@ -33,7 +33,7 @@ class MsdosBootstrapFilesTests(unittest.TestCase):
             self.assertIn("msdos-bootstrap", calls[2].args[1])
             out = root / "FUJINET_NIO" / "distfiles" / "esp32-data" / "boot" / "msdos" / "bootstrap"
             self.assertEqual((out / "FUJINET.SYS").read_bytes(), b"driver")
-            self.assertEqual((out / "MKLOAD.BAT").read_bytes(), b"ECHO\r\n")
+            self.assertEqual((out / "BOOTSTRP.BAT").read_bytes(), b"ECHO\r\n")
 
 
 class MsdosBootDiskTests(unittest.TestCase):

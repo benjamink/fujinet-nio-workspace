@@ -7,7 +7,7 @@ Status: `IN PROGRESS`
 A PC with only MS-DOS `COMMAND.COM` and an FN-RS232 FujiNet on its serial port
 gets `FUJINET.SYS` (and any other file) from the FujiNet itself, with no other
 computer, floppy or tool. FujiNet plays the host side of the serial bootstrap
-whose DOS side is in `repos/fujinet-nio-driver/msdos/bootstrap/` (`MKLOAD.BAT`
+whose DOS side is in `repos/fujinet-nio-driver/msdos/bootstrap/` (`BOOTSTRP.BAT`
 builds `LOAD.COM`; `LOAD` fetches files in checksummed blocks).
 
 ## Context
@@ -31,14 +31,14 @@ builds `LOAD.COM`; `LOAD` fetches files in checksummed blocks).
       POSIX firmware against the real `LOAD.COM` in the Unicorn harness.
 - [x] Move the DOS side into `repos/fujinet-nio-driver/msdos/bootstrap/`
       (asm, generator, emulator test) with a make target that writes
-      `MKLOAD.BAT` for the boot image (`make -C msdos bootstrap`,
+      `BOOTSTRP.BAT` for the boot image (`make -C msdos bootstrap`,
       `bootstrap-test` needs `unicorn`, `bootstrap-stage2` needs `nasm`).
-- [ ] `stage2.asm`: send `?NAME\r` (the command-tail name) before each `N`,
-      and stop with "not on FujiNet" on an `X` while waiting, so `LOAD <name>`
-      fetches that file without a console queue. The firmware already serves
-      named requests. Regenerate `MKLOAD.BAT`; keep `LOAD.COM` 8086-only and
-      check the stub still decodes (size grows).
-- [x] Package `MKLOAD.BAT` and `FUJINET.SYS` under
+- [x] `stage2.asm`: send `?NAME\r` (the command-tail name) before each `N`
+      until the first block is in, and stop on an `X` while waiting, so
+      `LOAD <name>` fetches that file without a console queue.
+- [x] `BOOTSTRP.BAT` (was `MKLOAD.BAT`) runs `LOAD.COM` itself, which fetches
+      `FUJINET.SYS` and adds its line to `CONFIG.SYS` unless one is there.
+- [x] Package `BOOTSTRP.BAT` and `FUJINET.SYS` under
       `distfiles/esp32-data/boot/msdos/bootstrap/` from the workspace boot-image
       build, so `boot_images = msdos` flashes them
       (`scripts/build.sh msdos-bootstrap-files`, also run by `msdos-boot-disk`).
@@ -62,7 +62,7 @@ builds `LOAD.COM`; `LOAD` fetches files in checksummed blocks).
       `FUJINET.SYS`, then boot with it.
 - [ ] QEMU acceptance: `repos/fujinet-qemu-msdos` with a DOS image without
       `FUJINET.SYS`, POSIX firmware over TCP serial, `COPY COM1` through
-      `LOAD FUJINET.SYS`, then reboot into the driver.
+      `BOOTSTRP`, then reboot into the driver.
 
 ## Exit criteria
 
