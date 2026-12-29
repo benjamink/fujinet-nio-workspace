@@ -22,7 +22,7 @@ pass, 1 on a failure, and 2 when something it needs is missing.
 ## What it needs
 
 - **Docker**, for `tnfsd`: the `zaqu/tnfsd` image the firmware's test services use, pinned
-  by digest. The test reaches it over TCP, because Docker Desktop's published UDP ports
+  to a release tag. The test reaches it over TCP, because Docker Desktop's published UDP ports
   don't reach the daemon on macOS.
 - **The `vice-fn` build of VICE**, from the opt-in `external/vice-fn` submodule (below).
   Stock VICE can't reach the firmware.
@@ -33,7 +33,8 @@ pass, 1 on a failure, and 2 when something it needs is missing.
 
 `--firmware`, `--boot-disk`, `--vice-root` and `--vice-build` point it elsewhere. `--window`
 uses the SDL build so you can watch. `--netiec-port` and `--monitor-port` let it run beside
-another VICE.
+another VICE. `tnfsd` is published on a free port (`--tnfs-port` fixes one), so a `tnfsd` of
+your own on 16384 can stay running.
 
 ## vice-fn
 

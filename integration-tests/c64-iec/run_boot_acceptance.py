@@ -27,11 +27,12 @@ sys.path.insert(0, str(WORKSPACE / "tools"))
 from c64_emulator.basic import basic_hello  # noqa: E402
 from c64_emulator.vice import KEY_DOWN, KEY_F1, KEY_F5, KEY_RETURN, Vice, ViceConfig  # noqa: E402
 
-# The image repos/fujinet-nio/scripts/start_test_services.sh uses. It has only a latest
-# tag, so this pins the image that tag pointed at on 2026-11-07.
-TNFS_IMAGE = "zaqu/tnfsd@sha256:1dd216bcf120deb269feb83feddc6d1e7f7897c02469aaa195c5146a587fcdb0"
+# The image repos/fujinet-nio/scripts/start_test_services.sh uses, at a release tag of
+# github.com/FujiNetWIFI/tnfsd. Not a digest of "latest": Docker Hub stops serving
+# those once the tag moves on.
+TNFS_IMAGE = "zaqu/tnfsd:v26.1015.1"
 TNFS_CONTAINER = "fujinet-tnfs-c64-acceptance"
-TNFS_PORT = 16384
+TNFSD_PORT = 16384  # inside the container
 NETIEC_PORT = 1541
 CREATE_D64 = WORKSPACE / "repos" / "nio-core-apps" / "boot-disk" / "scripts" / "create_d64.py"
 README = "integration-tests/c64-iec/README.md"
@@ -80,13 +81,27 @@ def prepare_tnfs_root(root: Path) -> None:
     )
 
 
-def start_tnfs(root: Path) -> None:
+def free_port() -> int:
+    """A host port free for both TCP and UDP, so another tnfsd can keep 16384."""
+    for _ in range(100):
+        with socket.socket() as tcp, socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as udp:
+            tcp.bind(("127.0.0.1", 0))
+            port = tcp.getsockname()[1]
+            try:
+                udp.bind(("127.0.0.1", port))
+            except OSError:
+                continue
+            return port
+    raise RuntimeError("no port is free for both TCP and UDP")
+
+
+def start_tnfs(root: Path, port: int) -> None:
     subprocess.run(["docker", "rm", "-f", TNFS_CONTAINER], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     subprocess.run(
         ["docker", "run", "-d", "--rm", "--name", TNFS_CONTAINER,
          "--user", f"{os.getuid()}:{os.getgid()}",
-         "-p", f"127.0.0.1:{TNFS_PORT}:{TNFS_PORT}/udp",
-         "-p", f"127.0.0.1:{TNFS_PORT}:{TNFS_PORT}/tcp",
+         "-p", f"127.0.0.1:{port}:{TNFSD_PORT}/udp",
+         "-p", f"127.0.0.1:{port}:{TNFSD_PORT}/tcp",
          "-v", f"{root}:/data", TNFS_IMAGE],
         check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
     )
@@ -133,7 +148,7 @@ def start_config_app(vice: Vice, load_timeout: float) -> str:
     return text
 
 
-def run_scenario(vice: Vice, evidence: Evidence, load_timeout: float) -> None:
+def run_scenario(vice: Vice, evidence: Evidence, load_timeout: float, tnfs_port: int) -> None:
     step("C64 starts at the BASIC prompt")
     text = vice.wait_for(r"ready\.", timeout=20)
     evidence.screen("power-on", text)
@@ -174,8 +189,8 @@ def run_scenario(vice: Vice, evidence: Evidence, load_timeout: float) -> None:
     vice.type_text("a")
     vice.wait_for(r"New host or URI", timeout=10)
     # Over TCP: Docker Desktop's published UDP ports do not reach the daemon on macOS.
-    vice.type_text(f"tnfs+tcp://127.0.0.1:{TNFS_PORT}/\n")
-    text = vice.wait_for(rf"127\.0\.0\.1:{TNFS_PORT}", timeout=10)
+    vice.type_text(f"tnfs+tcp://127.0.0.1:{tnfs_port}/\n")
+    text = vice.wait_for(rf"127\.0\.0\.1:{tnfs_port}", timeout=10)
     evidence.screen("config-host-added", text)
 
     step("Browse it")
@@ -260,6 +275,7 @@ def main() -> int:
     parser.add_argument("--load-timeout", type=float, default=120.0, help="seconds to allow for loading the config app")
     parser.add_argument("--netiec-port", type=int, default=NETIEC_PORT, help="for the firmware and VICE's bridge")
     parser.add_argument("--monitor-port", type=int, default=6502, help="VICE's binary monitor")
+    parser.add_argument("--tnfs-port", type=int, default=0, help="host port for tnfsd (default: a free one)")
     args = parser.parse_args()
 
     vice_config = ViceConfig(root=Path(args.vice_root), build=Path(args.vice_build), units=(8, 9, 30),
@@ -300,11 +316,12 @@ def main() -> int:
     evidence = Evidence(evidence_dir, vice)
     result = 1
     try:
-        start_tnfs(tnfs_root)
+        tnfs_port = args.tnfs_port or free_port()
+        start_tnfs(tnfs_root, tnfs_port)
         firmware = start_firmware(args.firmware, run_dir, args.boot_disk, firmware_log, args.netiec_port)
         wait_for_netiec(args.netiec_port, firmware, firmware_log)
         vice.start()
-        run_scenario(vice, evidence, args.load_timeout)
+        run_scenario(vice, evidence, args.load_timeout, tnfs_port)
         result = 0
         print(f"PASS  evidence: {evidence_dir}")
     except (AssertionError, TimeoutError, RuntimeError, StopIteration, OSError,
